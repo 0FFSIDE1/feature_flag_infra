@@ -111,6 +111,11 @@ FeatureFlag.objects.create(
     enabled=True,
     rollout_percentage=100,
 )
+
+# Target one user or any selected group of users from the same allowlist.
+flag = FeatureFlag.objects.get(name="new_invoice_flow")
+flag.users.add(user)                 # one user
+flag.users.add(user_a, user_b)       # several users
 ```
 
 #### Option B: management command
@@ -232,6 +237,8 @@ The Django provider evaluates in this order:
 Implemented via `FeatureFlag.users` many-to-many relation to `AUTH_USER_MODEL`.
 
 - If a user is allowlisted, they get `True` even when `rollout_percentage=0`.
+- Select users in Django admin's Users field, or add one or more user objects with `flag.users.add(...)`.
+- The flag must also have `enabled=True`; setting it to `False` disables it for everyone.
 - `staff_only=True` still takes precedence and can block non-staff allowlisted users.
 
 ### `rollout_percentage` behavior
